@@ -1,0 +1,36 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> project-folder-sync@0.12.0 test
+> node --test sync.test.mjs app.test.mjs exclusions.test.mjs platform.test.mjs plans.test.mjs recovery.test.mjs insights.test.mjs path-changes.test.mjs appearance.test.mjs desktop/window-state.test.mjs release-safety.test.mjs
+
+✔ authenticated multi-project manager and safe mode changes (2735.667557ms)
+✔ appearance validates supported values only (6.202108ms)
+✔ authenticated device appearance persists across local ports without altering sync links (182.785444ms)
+✔ normal desktop window restores on the original connected monitor (2.48397ms)
+✔ removed monitor, bad preferences and smaller work areas recover within screen (0.392301ms)
+✔ catalog IDs are unique, legacy policy preserved and templates separately selectable (5.117645ms)
+✔ selectable rules applied to both directions, custom rules independent, and rechecking never deletes (859.404293ms)
+✔ API persists explicit empty selections, rejects unknown IDs, and keeps existing selection on old clients (84.225303ms)
+✔ bounded line alignment preserves line numbers, whitespace and EOL differences (7.212729ms)
+✔ metadata analytics counts excluded subtrees once, skips symlinks and reports limits (149.455084ms)
+✔ comparison API only reads reviewed conflicts and rejects stale or binary versions; analytics is read-only (301.994467ms)
+✔ reviewed renames in both directions and opt-in removals preserve recovery copies (3589.067918ms)
+✔ reviewed plan IDs, stale-plan prevention, safe conflict resolution, and type collisions (748.441995ms)
+✔ OS-specific state locations preserve legacy profiles (2.486203ms)
+✔ browser opening is platform-specific and headless hosts do not open browsers (0.516177ms)
+✔ bounded persistent journal handles incomplete records and filters (79.941559ms)
+✔ recovery catalog, verified non-destructive copies, tamper rejection and restart history (591.793151ms)
+✔ portable paths reject reserved Windows names and aliases on all platforms (89.709321ms)
+✔ unchanged synchronization does not rewrite the baseline (92.799847ms)
+✔ watch stops on unavailable root and requires a fresh preview (2266.709473ms)
+✔ existing instance lock reports recorded PID without deleting it (5.894731ms)
+✔ decision matrix (1.057663ms)
+✔ end-to-end isolated folders (1422.834582ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4168.558977

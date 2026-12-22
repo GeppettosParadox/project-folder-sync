@@ -1,0 +1,13 @@
+name: Feature request
+description: Request a workflow improvement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested behavior and edge cases

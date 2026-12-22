@@ -1,0 +1,12 @@
+{
+  "local": "C:/Development/Projects",
+  "drive": "C:/CloudStorage/Projects",
+  "localMode": "mirror",
+  "driveMode": "stream",
+  "allowHydration": false,
+  "intervalSeconds": 10,
+  "detectRenames": true,
+  "allowRemovals": false,
+  "excludeDirectories": ["custom-cache"],
+  "excludeFiles": ["local-settings.json"]
+}

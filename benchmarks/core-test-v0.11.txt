@@ -1,0 +1,29 @@
+Project Folder Sync v0.11.0 | npm test | 2026-12-22 | Linux x64 | Node v24.24.0
+
+✔ authenticated multi-project manager and safe mode changes (2587.565344ms)
+✔ appearance validates supported values only (11.296498ms)
+✔ authenticated device appearance persists across local ports without altering sync links (180.676478ms)
+✔ normal desktop window restores on the original connected monitor (3.191741ms)
+✔ removed monitor, bad preferences and smaller work areas recover within screen (0.492662ms)
+✔ catalog IDs are unique, legacy policy preserved and templates separately selectable (3.458152ms)
+✔ selectable rules applied to both directions, custom rules independent, and rechecking never deletes (462.633568ms)
+✔ API persists explicit empty selections, rejects unknown IDs, and keeps existing selection on old clients (72.305982ms)
+✔ bounded line alignment preserves line numbers, whitespace and EOL differences (8.678316ms)
+✔ metadata analytics counts excluded subtrees once, skips symlinks and reports limits (183.463354ms)
+✔ comparison API only reads reviewed conflicts and rejects stale or binary versions; analytics is read-only (259.623287ms)
+✔ reviewed renames in both directions and opt-in removals preserve recovery copies (3203.887713ms)
+✔ reviewed plan IDs, stale-plan prevention, safe conflict resolution, and type collisions (550.412341ms)
+✔ OS-specific state locations preserve legacy profiles (2.507439ms)
+✔ browser opening is platform-specific and headless hosts do not open browsers (0.690571ms)
+✔ bounded persistent journal handles incomplete records and filters (48.013594ms)
+✔ recovery catalog, verified non-destructive copies, tamper rejection and restart history (370.14097ms)
+✔ decision matrix (3.248714ms)
+✔ end-to-end isolated folders (1053.704661ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3615.726692

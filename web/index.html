@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Folder Sync</title><link rel="stylesheet" href="/style.css"><script type="module" src="/ui.js"></script></head>
+<body>
+<a class="skip-link" href="#workspace">Skip to projects</a>
+<header class="top"><div class="brand"><span class="logo" aria-hidden="true">⇄</span><span>Project Folder Sync</span></div><div class="breadcrumb">Workspace <span aria-hidden="true">/</span> Projects</div><span class="connection" id="connection" role="status"><i></i> Connecting</span></header>
+<div class="app-shell">
+<nav class="sidebar" aria-label="Workspace navigation">
+<a class="nav-item" href="#workspace" aria-current="page" aria-label="Projects" title="Projects"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Projects</span></a>
+<a class="nav-item" href="#activity-panel" aria-label="Recent activity" title="Recent activity"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Activity</span></a>
+<button type="button" class="nav-item" id="appearance-open" aria-label="Appearance settings" title="Appearance settings"><span class="nav-icon" aria-hidden="true">◐</span><span class="nav-label">Appearance</span></button>
+</nav>
+<main id="workspace" tabindex="-1"><div class="workspace-layout"><div class="workspace-main">
+<section class="intro"><div><h1>Linked projects</h1><p class="muted">Keep your development folders and cloud storage in sync.</p></div><button class="primary" id="new">＋ Link project</button></section>
+<section class="stats" aria-label="Workspace summary"><article><span class="stat-icon" aria-hidden="true">▤</span><div><span>Linked projects</span><strong id="total">0</strong></div></article><article><span class="stat-icon" aria-hidden="true">⇄</span><div><span>Active sync jobs</span><strong id="active">0</strong></div></article><article><span class="stat-icon" aria-hidden="true">!</span><div><span>Files needing review</span><strong id="review">0</strong></div></article></section>
+<div id="notice" role="status" aria-live="polite" class="notice" hidden></div>
+<div class="project-toolbar"><h2>Projects</h2><label class="project-search"><span class="visually-hidden">Find a project</span><input id="project-search" type="search" placeholder="Find a project…"></label></div><section id="list" class="projects" aria-label="Projects"></section>
+<details class="archive" id="archive"><summary>Archived links <span id="archive-count">0</span></summary><div id="archived"></div></details>
+</div><aside class="activity-panel" id="activity-panel" tabindex="-1" aria-label="Recent workspace activity"><div class="activity-header"><h2>Recent activity</h2><span class="live-label">Latest 12</span></div><div id="workspace-activity"></div><p class="muted small activity-note">Recent events from linked projects. Open a project’s Activity &amp; recovery for its full saved history.</p></aside></div><footer>Local management only · Automatic file removal disabled <span>v0.12.0 beta</span></footer>
+</main></div>
+<dialog id="appearance-dialog" aria-labelledby="appearance-title"><form id="appearance-form">
+<div class="dialog-head"><div><h2 id="appearance-title">Appearance</h2><p class="muted">Customize this device’s interface. Sync continues independently.</p></div><button class="icon" type="button" id="appearance-close" aria-label="Close appearance settings">×</button></div>
+<label>Theme<select id="theme"><option value="dark">Command Carbon</option><option value="light">Light</option><option value="system">Match system</option></select></label>
+<label>Density<select id="density"><option value="compact">Compact</option><option value="comfortable">Comfortable</option><option value="spacious">Spacious</option></select></label>
+<label>Text scale<select id="text-scale"><option value="90">90%</option><option value="100">100%</option><option value="110">110%</option><option value="125">125%</option></select></label>
+<label>Accent color<select id="accent"><option value="blue">Blue</option><option value="cyan">Cyan</option><option value="violet">Violet</option></select></label>
+<p class="error" id="appearance-error" role="alert"></p>
+<div class="actions"><button type="button" id="appearance-reset" class="secondary">Reset defaults</button><button type="submit" id="appearance-save" class="primary">Save appearance</button></div>
+</form></dialog>
+<dialog id="editor" aria-labelledby="form-title"><form id="form"><div class="dialog-head"><div><h2 id="form-title">Link a project</h2><p class="muted" id="form-caption">Choose two existing folders.</p></div><button class="icon" type="button" id="close" aria-label="Close">×</button></div>
+<label>Project name<input id="name" required maxlength="100" placeholder="My React workspace"></label>
+<div class="paths">
+<label>Local folder<input id="local" required placeholder="C:\Development\Projects"></label>
+<label>Cloud drive folder<input id="drive" required placeholder="C:\CloudStorage\Projects"></label>
+</div>
+<div class="mode-grid"><fieldset><legend>Local storage mode</legend><label class="choice"><input type="radio" name="localMode" value="mirror" checked><span><b>Mirror</b><small>Full local copy</small></span></label><label class="choice"><input type="radio" name="localMode" value="stream"><span><b>Stream</b><small>Planned; sync unavailable</small></span></label></fieldset>
+<fieldset><legend>Cloud drive mode</legend><label class="choice"><input type="radio" name="driveMode" value="mirror" checked><span><b>Mirror</b><small>Use a locally mirrored cloud folder</small></span></label><label class="choice"><input type="radio" name="driveMode" value="stream"><span><b>Stream</b><small>Use an on-demand cloud folder</small></span></label></fieldset></div>
+<div class="warning" id="mode-warning" hidden></div>
+<label class="check" id="hydration"><input type="checkbox" id="allowHydration"><span>I understand scans may download all included cloud files.</span></label>
+<label>Scan interval (seconds)<input type="number" min="2" max="3600" required id="interval" value="10"></label>
+<fieldset class="path-settings"><legend>Rename &amp; removal handling</legend>
+<label class="check"><input type="checkbox" id="detect-renames" checked><span>Detect possible file renames <small class="muted">Same-content candidates are held for explicit review.</small></span></label>
+<label class="check"><input type="checkbox" id="allow-removals"><span>Allow reviewed removals <small class="muted">Only unchanged surviving copies can be removed after a verified recovery backup. Never automatic.</small></span></label>
+</fieldset>
+<details id="exclusion-section"><summary class="exclusion-summary">Additional exclusions <span id="exclusion-count"></span></summary>
+<p class="muted small">Checked rules are skipped in both directions. Unchecked rules allow matching files to sync, unless another rule excludes them.</p>
+<div class="exclusion-toolbar"><button type="button" class="secondary" id="exclude-all">Select all</button><button type="button" class="secondary" id="exclude-none">Clear all</button><button type="button" class="secondary" id="exclude-recommended">Recommended</button></div>
+<div id="exclusion-groups" class="exclusion-groups"></div>
+<div id="secret-warning" class="warning" role="status" hidden>Some recommended secret exclusions are disabled. Matching credentials may be copied to the linked folder, including cloud storage. Review your selection before applying.</div>
+<div class="custom-rules"><h3>Custom exclusions</h3><p class="muted small">Add exact file or directory names, one per line. These rules also apply at every depth.</p><label>Directories<textarea id="dirs" rows="2" placeholder="custom-cache"></textarea></label><label>Files<textarea id="files" rows="2" placeholder="local-settings.json"></textarea></label></div>
+<p class="muted small">Changing exclusions does not remove copies that already exist. A new preview is required before applying changes.</p></details>
+<p class="error" id="form-error" role="alert"></p><div class="actions"><button type="button" class="secondary" id="cancel">Cancel</button><button class="primary" type="submit" id="save">Save link</button></div>
+</form></dialog>
+<dialog id="review-dialog" aria-labelledby="review-title" class="review-dialog">
+<div class="dialog-head"><div><h2 id="review-title">Review synchronization</h2><p class="muted" id="review-subtitle"></p></div><button class="icon" type="button" id="review-close" aria-label="Close review">×</button></div>
+<div class="review-controls"><label>Filter<select id="review-filter"><option value="all">All changes</option><option value="to-local">To local</option><option value="to-drive">To cloud</option><option value="review">Needs review</option><option value="conflict">Conflicts</option><option value="missing">Missing files</option><option value="blocked">Blocked paths</option><option value="rename">Possible renames</option><option value="remove">Reviewed removals</option></select></label><label>Search paths<input id="review-search" type="search" placeholder="src/App.tsx"></label></div>
+<div id="review-summary" class="review-summary"></div>
+<div id="review-rows" tabindex="0" role="region" aria-label="File review results" class="review-rows"></div>
+<div class="review-footer"><button id="review-prev" class="secondary">Previous</button><span id="review-page" class="muted"></span><button id="review-next" class="secondary">Next</button></div>
+<p id="review-error" class="error" role="alert"></p>
+<div class="actions"><button id="review-apply" class="primary">Apply reviewed plan</button></div>
+</dialog>
+<dialog id="compare-dialog" aria-labelledby="compare-heading" class="review-dialog compare-dialog">
+<div class="dialog-head"><div><h2 id="compare-heading">Compare file versions</h2><p class="muted review-path" id="compare-title"></p></div><button class="icon" type="button" id="compare-close" aria-label="Close comparison">×</button></div>
+<div class="compare-toolbar"><p id="compare-summary" class="muted small"></p><label class="check"><input type="checkbox" id="compare-changes"> Show changes only</label></div>
+<div id="compare-rows" tabindex="0" role="region" aria-label="File version comparison" class="compare-rows"></div>
+<p id="compare-error" class="error" role="alert"></p>
+<div class="actions"><button class="secondary" id="compare-local">Keep local</button><button class="secondary" id="compare-cloud">Keep cloud</button></div>
+</dialog>
+<dialog id="analytics-dialog" aria-labelledby="analytics-heading" class="review-dialog">
+<div class="dialog-head"><div><h2 id="analytics-heading">Storage analytics</h2><p class="muted" id="analytics-title"></p></div><button class="icon" type="button" id="analytics-close" aria-label="Close storage analytics">×</button></div>
+<p class="muted small">Counts logical file sizes using metadata, not file contents. Excluded bytes are not verified cloud quota savings. Cloud clients may fetch directory metadata.</p>
+<div class="actions"><button class="primary" id="analytics-scan">Measure storage</button></div>
+<p id="analytics-error" class="error" role="alert"></p>
+<p id="analytics-info" class="muted small" role="status"></p>
+<div id="analytics-results" class="analytics-results"></div>
+</dialog>
+<dialog id="library-dialog" aria-labelledby="library-title" class="review-dialog">
+<div class="dialog-head"><div><h2 id="library-title">Activity &amp; recovery</h2><p class="muted" id="library-subtitle"></p></div><button class="icon" type="button" id="library-close" aria-label="Close activity and recovery">×</button></div>
+<div class="library-tabs" role="group" aria-label="View"><button class="secondary" id="history-tab" aria-pressed="true">Activity history</button><button class="secondary" id="backups-tab" aria-pressed="false">Recovery versions</button></div>
+<div class="review-controls"><label>Filter<select id="library-filter"></select></label><label>Search<input id="library-search" type="search" placeholder="Search by filename or event"></label></div>
+<p id="library-result" class="notice" role="status" hidden></p>
+<p id="library-warning" class="warning" role="status" hidden></p>
+<div id="library-summary" class="review-summary"></div>
+<div id="library-rows" tabindex="0" role="region" aria-label="Activity and recovery results" class="review-rows"></div>
+<div class="review-footer"><button id="library-prev" class="secondary">Previous</button><span id="library-page" class="muted"></span><button id="library-next" class="secondary">Next</button></div>
+<p id="library-error" class="error" role="alert"></p>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-title"><form method="dialog" class="confirmation"><h2 id="confirm-title"></h2><p id="confirm-text" class="muted"></p><div class="actions"><button value="cancel" class="secondary">Cancel</button><button value="confirm" class="primary" id="confirm-button">Continue</button></div></form></dialog>
+</body></html>

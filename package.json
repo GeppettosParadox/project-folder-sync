@@ -1,0 +1,76 @@
+{
+  "name": "project-folder-sync",
+  "version": "0.12.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node app.mjs",
+    "test": "node --test sync.test.mjs app.test.mjs exclusions.test.mjs platform.test.mjs plans.test.mjs recovery.test.mjs insights.test.mjs path-changes.test.mjs appearance.test.mjs desktop/window-state.test.mjs release-safety.test.mjs",
+    "test:ui": "node --test ui-smoke.test.mjs",
+    "desktop": "electron .",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:win:portable": "electron-builder --win portable --x64 --publish never",
+    "build:win:dir": "electron-builder --win dir --x64 --publish never",
+    "build:mac": "electron-builder --mac dmg --publish never",
+    "build:linux": "electron-builder --linux AppImage --publish never",
+    "benchmark": "node benchmarks/sync-benchmark.mjs",
+    "build:mac:x64": "electron-builder --mac dmg --x64 --publish never",
+    "build:mac:arm64": "electron-builder --mac dmg --arm64 --publish never"
+  },
+  "description": "Local and cloud project folder synchronization",
+  "author": "Project Folder Sync",
+  "main": "desktop/main.mjs",
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.projectfoldersync.desktop",
+    "productName": "Project Folder Sync",
+    "directories": {
+      "output": "dist",
+      "buildResources": "desktop/assets"
+    },
+    "files": [
+      "desktop/main.mjs",
+      "desktop/window-state.mjs",
+      "desktop/assets/icon.png",
+      "app.mjs",
+      "appearance.mjs",
+      "analytics.mjs",
+      "diff.mjs",
+      "journal.mjs",
+      "platform.mjs",
+      "recovery.mjs",
+      "sync.mjs",
+      "web/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "desktop/assets/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools",
+      "icon": "desktop/assets/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Development",
+      "icon": "desktop/assets/icon.png"
+    }
+  },
+  "license": "MIT"
+}

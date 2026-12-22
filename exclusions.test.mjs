@@ -1,0 +1,73 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {loadConfig,loadState,runPass} from './sync.mjs';
+import {exclusionRules,normalizeExclusions,legacyExclusions,recommendedExclusions,matchesRule} from './web/exclusions.mjs';
+import {startServer} from './app.mjs';
+
+test('catalog IDs are unique, legacy policy preserved and templates separately selectable',()=>{
+ assert.equal(new Set(exclusionRules.map(r=>r.id)).size,exclusionRules.length);
+ assert.equal(exclusionRules.length,53);
+ assert.equal(legacyExclusions.length,19);
+ assert.deepEqual(normalizeExclusions(undefined),legacyExclusions);
+ assert.deepEqual(normalizeExclusions([]),[]);
+ assert.throws(()=>normalizeExclusions(['unknown']),/Invalid/);
+ const env=exclusionRules.find(r=>r.id==='env-variants');
+ assert.equal(matchesRule(env,'.ENV.production',false),true);
+ assert.equal(matchesRule(env,'.env.example',false),false);
+ assert.ok(recommendedExclusions.includes('credentials'));
+ assert.ok(!recommendedExclusions.includes('env-example'));
+});
+
+test('selectable rules applied to both directions, custom rules independent, and rechecking never deletes',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'project-sync-exclusions-'));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const local=path.join(root,'local'),drive=path.join(root,'drive'),file=path.join(root,'config.json');
+ await fs.mkdir(local);await fs.mkdir(drive);
+ const put=async(base,rel,content='fixture')=>{const p=path.join(base,rel);await fs.mkdir(path.dirname(p),{recursive:true});await fs.writeFile(p,content);};
+ const exists=async(base,rel)=>fs.access(path.join(base,rel)).then(()=>true,()=>false);
+ const set=async builtInExclusions=>{await fs.writeFile(file,JSON.stringify({local,drive,builtInExclusions,excludeDirectories:['custom-cache'],excludeFiles:['keep-local.txt']}));};
+ const pass=async(apply=true)=>{const c=await loadConfig(file);await fs.mkdir(c.stateDir,{recursive:true});return runPass(c,await loadState(c),apply,()=>{});};
+ await set(undefined);
+ for(const rel of ['nested/node_modules/pkg.js','nested/.env','nested/.env.production','nested/.env.example','nested/test.log','nested/tmp.tmp','nested/dist/file.js','nested/custom-cache/a','nested/keep-local.txt','nested/app.js'])await put(local,rel);
+ await put(drive,'remote/.env.local');await put(drive,'remote/node_modules/mod.js');
+ await pass();
+ assert.equal(await exists(drive,'nested/app.js'),true);
+ assert.equal(await exists(drive,'nested/.env.example'),true);
+ for(const rel of ['nested/node_modules/pkg.js','nested/.env','nested/.env.production','nested/test.log','nested/tmp.tmp','nested/dist/file.js','nested/custom-cache/a','nested/keep-local.txt'])assert.equal(await exists(drive,rel),false,rel);
+ assert.equal(await exists(local,'remote/.env.local'),false);
+ const selected=legacyExclusions.filter(id=>!['node-modules','env','env-variants','logs','temp','dist'].includes(id));
+ await set(selected);
+ const preview=await pass(false);assert.equal(preview.counts['to-drive'],6);assert.equal(preview.counts['to-local'],2);
+ assert.equal(await exists(drive,'nested/.env'),false);
+ await pass();
+ for(const rel of ['nested/node_modules/pkg.js','nested/.env','nested/.env.production','nested/test.log','nested/tmp.tmp','nested/dist/file.js'])assert.equal(await exists(drive,rel),true,rel);
+ assert.equal(await exists(local,'remote/.env.local'),true);assert.equal(await exists(local,'remote/node_modules/mod.js'),true);
+ await set(legacyExclusions);await put(local,'nested/node_modules/pkg.js','updated');
+ await pass();
+ assert.equal(await fs.readFile(path.join(drive,'nested/node_modules/pkg.js'),'utf8'),'fixture');
+ assert.equal(await exists(drive,'nested/.env'),true);
+ await set([]);await pass();
+ assert.equal(await fs.readFile(path.join(drive,'nested/node_modules/pkg.js'),'utf8'),'updated');
+ assert.equal(await exists(drive,'nested/custom-cache/a'),false);assert.equal(await exists(drive,'nested/keep-local.txt'),false);
+ await set(['env-example','pem']);await put(local,'new/.env.example');await put(drive,'new/server.PEM');await put(local,'.project-sync-tmp-test');
+ await pass();assert.equal(await exists(drive,'new/.env.example'),false);assert.equal(await exists(local,'new/server.PEM'),false);assert.equal(await exists(drive,'.project-sync-tmp-test'),false);
+});
+
+test('API persists explicit empty selections, rejects unknown IDs, and keeps existing selection on old clients',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'project-sync-exclusions-api-'));
+ const local=path.join(root,'local'),drive=path.join(root,'drive'),dataDir=path.join(root,'state');await fs.mkdir(local);await fs.mkdir(drive);
+ let server=await startServer({dataDir});
+ t.after(async()=>{await server.close();await fs.rm(root,{recursive:true,force:true});});
+ const req=async(route,body)=>{const res=await fetch(server.origin+'/api/'+route,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+server.token,...(body===undefined?{}:{Origin:server.origin,'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})});return [res.status,await res.json()];};
+ const config={name:'Rules',local,drive,localMode:'mirror',driveMode:'mirror',intervalSeconds:10};
+ const [status,pair]=await req('pairs',{...config,builtInExclusions:[]});assert.equal(status,201);assert.deepEqual(pair.builtInExclusions,[]);
+ assert.equal((await req('pairs/'+pair.id+'/settings',{...config,builtInExclusions:['unknown']}))[0],400);
+ const [editStatus,edited]=await req('pairs/'+pair.id+'/settings',{...config,builtInExclusions:['env','node-modules']});assert.equal(editStatus,200);assert.deepEqual(edited.builtInExclusions,['env','node-modules']);
+ const [,oldClient]=await req('pairs/'+pair.id+'/settings',config);assert.deepEqual(oldClient.builtInExclusions,['env','node-modules']);
+ let asset=await fetch(server.origin+'/exclusions.mjs');assert.equal(asset.status,200);assert.match(asset.headers.get('content-type'),/javascript/);
+ await server.close();server=await startServer({dataDir});
+ const [,result]=await req('pairs');assert.deepEqual(result.pairs[0].builtInExclusions,['env','node-modules']);
+});

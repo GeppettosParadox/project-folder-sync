@@ -1,0 +1,20 @@
+name: Bug report
+description: Report a reproducible problem using disposable test folders
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version, OS and cloud client version (if applicable)
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce, expected and actual result
+      description: Use sanitized paths and example files. Do not include credentials, tokens, private source, or backups.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized error messages or screenshots
