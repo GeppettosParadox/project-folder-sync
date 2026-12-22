@@ -99,7 +99,7 @@ test('link, preview, sync and change storage settings in browser',async t=>{
  await page.getByRole('button',{name:'Measure storage'}).click();
  await page.getByText('Scan complete',{exact:true}).first().waitFor();
  await page.getByRole('button',{name:'Close storage analytics'}).click();
- await page.getByRole('button',{name:'Settings'}).click();
+ await page.getByRole('button',{name:'Settings',exact:true}).click();
  await page.locator('#exclusion-section > summary').click();
  assert.equal(await page.locator('[data-rule=node-modules]').isChecked(),false);
  await page.locator('input[name=localMode][value=stream]').check();
